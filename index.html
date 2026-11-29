@@ -7,11 +7,11 @@
   <!--
     SITE_URL = https://vezzadev.com
     Si cambia el dominio, buscá y reemplazá "https://vezzadev.com" en:
-    index.html (este archivo), sitemap.xml y robots.txt.
+    index.html (este archivo), sitemap.xml, robots.txt y llms.txt.
   -->
 
-  <title>VEZZA · Desarrollo web y software a medida</title>
-  <meta name="description" content="VEZZA: landings, sitios, e-commerce, apps y software a medida que funcionan de verdad. Te acompaño de la idea al lanzamiento. Pedí tu propuesta sin costo.">
+  <title>VEZZA · Desarrollo web y software a medida en Argentina</title>
+  <meta name="description" content="VEZZA desarrolla landings, sitios web, tiendas online, apps y software a medida para negocios de Argentina. Contanos tu idea y recibí una propuesta sin costo.">
   <link rel="canonical" href="https://vezzadev.com/">
   <meta name="theme-color" content="#F5F3EE">
   <meta name="color-scheme" content="light">
@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&family=Sora:wght@600&display=swap">
 
   <!-- Cambiá ?v= cada vez que subas una versión nueva del CSS o JS -->
-  <link rel="stylesheet" href="css/styles.css?v=4">
+  <link rel="stylesheet" href="css/styles.css?v=5">
 
   <!-- Marca que hay JS antes de pintar (evita parpadeos del menú y los servicios) -->
   <script>document.documentElement.className = 'js';</script>
@@ -53,28 +53,227 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    "name": "VEZZA",
-    "url": "https://vezzadev.com/",
-    "logo": "https://vezzadev.com/assets/icons/apple-touch-icon.png",
-    "image": "https://vezzadev.com/assets/img/og-image.png",
-    "description": "Desarrollo de landing pages, sitios web, e-commerce, apps web y móviles, software a medida y automatizaciones.",
-    "slogan": "Te acompaño de la idea al lanzamiento.",
-    "address": { "@type": "PostalAddress", "addressCountry": "AR" },
-    "areaServed": "Worldwide",
-    "sameAs": ["https://www.instagram.com/vezza.dev/"],
-    "hasOfferCatalog": {
-      "@type": "OfferCatalog",
-      "name": "Servicios",
-      "itemListElement": [
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "E-commerce" } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Landing pages" } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Sitios web completos" } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Apps web y móviles" } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Software a medida" } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Automatizaciones" } }
-      ]
-    }
+    "@graph": [
+      {
+        "@type": "ProfessionalService",
+        "@id": "https://vezzadev.com/#organization",
+        "name": "VEZZA",
+        "url": "https://vezzadev.com/",
+        "logo": "https://vezzadev.com/assets/icons/apple-touch-icon.png",
+        "image": "https://vezzadev.com/assets/img/og-image.png",
+        "description": "VEZZA es un servicio de desarrollo web y software a medida de Argentina: landing pages, sitios web, tiendas online (e-commerce), apps web y móviles, sistemas a medida y automatizaciones.",
+        "slogan": "Te acompaño de la idea al lanzamiento.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "AR"
+        },
+        "areaServed": [
+          {
+            "@type": "Country",
+            "name": "Argentina"
+          },
+          "Worldwide"
+        ],
+        "availableLanguage": "es",
+        "knowsAbout": [
+          "Desarrollo web",
+          "Software a medida",
+          "Tiendas online",
+          "Landing pages",
+          "Apps web y móviles",
+          "Automatizaciones"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "ventas",
+          "availableLanguage": "es",
+          "url": "https://vezzadev.com/#contacto"
+        },
+        "sameAs": [
+          "https://www.instagram.com/vezza.dev/"
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Servicios",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "E-commerce",
+                "description": "Tienda online propia con catálogo, carrito, checkout y panel de pedidos y productos (VEZZA Shop).",
+                "provider": {
+                  "@id": "https://vezzadev.com/#organization"
+                },
+                "url": "https://tiendas.vezzadev.com"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Landing pages",
+                "description": "Páginas pensadas para que quien entre escriba, compre o se anote.",
+                "provider": {
+                  "@id": "https://vezzadev.com/#organization"
+                }
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Sitios web completos",
+                "description": "Sitios de varias páginas, fáciles de encontrar en Google y de actualizar.",
+                "provider": {
+                  "@id": "https://vezzadev.com/#organization"
+                }
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Apps web y móviles",
+                "description": "Apps para que clientes o equipos resuelvan todo desde el celular o la compu.",
+                "provider": {
+                  "@id": "https://vezzadev.com/#organization"
+                }
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Software a medida",
+                "description": "Sistemas hechos para la forma de trabajar de cada negocio, en vez de adaptarse a uno genérico.",
+                "provider": {
+                  "@id": "https://vezzadev.com/#organization"
+                }
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Automatizaciones",
+                "description": "Mensajes, planillas, avisos y reportes que se hacen solos.",
+                "provider": {
+                  "@id": "https://vezzadev.com/#organization"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://vezzadev.com/#website",
+        "url": "https://vezzadev.com/",
+        "name": "VEZZA",
+        "inLanguage": "es-AR",
+        "publisher": {
+          "@id": "https://vezzadev.com/#organization"
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://vezzadev.com/#webpage",
+        "url": "https://vezzadev.com/",
+        "name": "VEZZA · Desarrollo web y software a medida en Argentina",
+        "description": "VEZZA desarrolla landings, sitios web, tiendas online, apps y software a medida para negocios de Argentina. Contanos tu idea y recibí una propuesta sin costo.",
+        "inLanguage": "es-AR",
+        "isPartOf": {
+          "@id": "https://vezzadev.com/#website"
+        },
+        "about": {
+          "@id": "https://vezzadev.com/#organization"
+        },
+        "primaryImageOfPage": "https://vezzadev.com/assets/img/og-image.png"
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://vezzadev.com/#faq",
+        "isPartOf": {
+          "@id": "https://vezzadev.com/#webpage"
+        },
+        "inLanguage": "es-AR",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Qué es VEZZA y qué hace?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "VEZZA es un servicio de desarrollo web y software a medida de Argentina. Hacemos landing pages, sitios web, tiendas online, apps web y móviles, sistemas a medida y automatizaciones, y te acompañamos de la idea al lanzamiento."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Necesito un programador para mi proyecto, ¿pueden ayudarme?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. Contanos la idea sin tecnicismos y nos encargamos de la parte técnica: la programamos por etapas, la publicamos y seguimos disponibles para ajustes y dudas. No hace falta que sepas de tecnología para empezar."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Necesito crear un sistema para mi negocio, ¿lo hacen a medida?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. Un software a medida se hace para tu forma de trabajar, en vez de obligarte a adaptarte a uno genérico. Sirve, por ejemplo, para gestionar clientes, pedidos, turnos o cobros, o para que tu equipo resuelva todo desde el celular o la compu."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cuánto cuesta y cuánto tarda?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Depende de lo que necesites, por eso no hay una tarifa única. Después de charlar la idea te mandamos una propuesta a medida, sin costo, con qué vamos a hacer, en cuánto tiempo y cuánto cuesta. Y decidís sin compromiso."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cómo es el proceso de trabajo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Son cuatro pasos: nos contás la idea, te mandamos la propuesta a medida sin costo, desarrollamos por etapas con un link para que pruebes cada avance, y lo lanzamos con soporte. Así sabés siempre en qué punto está tu proyecto."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Pueden hacerme una tienda online propia, sin depender de un marketplace?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. VEZZA Shop es una tienda online con tu propio link: catálogo, carrito, checkout y un panel para manejar pedidos y productos. Podés probarla 7 días gratis en tiendas.vezzadev.com."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué tareas se pueden automatizar?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Mensajes, planillas, avisos y reportes que hoy hacés a mano, para que se hagan solos y ganes horas cada semana. Por ejemplo, avisos automáticos para que ninguna consulta quede sin contestar."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Trabajan con clientes de otras ciudades o países?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "VEZZA está en Argentina y trabaja a distancia: la charla, la propuesta y las pruebas de cada avance se hacen online, así que podemos trabajar con proyectos de cualquier lugar."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cómo empiezo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Completá el formulario de contacto o escribinos por Instagram. Te respondemos para charlar la idea y después te mandamos la propuesta sin costo."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
 </head>
@@ -302,6 +501,61 @@
       </div>
     </section>
 
+    <!-- ============ PREGUNTAS FRECUENTES ============ -->
+    <!--
+      Las respuestas son texto común en el HTML (no dependen de JS), así las leen también los
+      buscadores y los asistentes de IA, que muchas veces no ejecutan JavaScript.
+      Si cambiás una pregunta o una respuesta, hacé el mismo cambio en el bloque FAQPage del
+      JSON-LD del <head>: tienen que decir exactamente lo mismo.
+    -->
+    <section class="section faq" id="preguntas" aria-labelledby="preguntas-title">
+      <div class="container faq__grid">
+        <div class="faq__intro">
+          <h2 class="h2" id="preguntas-title">Preguntas frecuentes</h2>
+          <p class="lead">Respuestas rápidas antes de empezar tu proyecto.</p>
+        </div>
+
+        <div class="faq__list">
+          <details class="faq__item" open>
+            <summary class="faq__q">¿Qué es VEZZA y qué hace?</summary>
+            <p class="faq__a">VEZZA es un servicio de desarrollo web y software a medida de Argentina. Hacemos landing pages, sitios web, tiendas online, apps web y móviles, sistemas a medida y automatizaciones, y te acompañamos de la idea al lanzamiento.</p>
+          </details>
+          <details class="faq__item">
+            <summary class="faq__q">Necesito un programador para mi proyecto, ¿pueden ayudarme?</summary>
+            <p class="faq__a">Sí. Contanos la idea sin tecnicismos y nos encargamos de la parte técnica: la programamos por etapas, la publicamos y seguimos disponibles para ajustes y dudas. No hace falta que sepas de tecnología para empezar.</p>
+          </details>
+          <details class="faq__item">
+            <summary class="faq__q">Necesito crear un sistema para mi negocio, ¿lo hacen a medida?</summary>
+            <p class="faq__a">Sí. Un software a medida se hace para tu forma de trabajar, en vez de obligarte a adaptarte a uno genérico. Sirve, por ejemplo, para gestionar clientes, pedidos, turnos o cobros, o para que tu equipo resuelva todo desde el celular o la compu.</p>
+          </details>
+          <details class="faq__item">
+            <summary class="faq__q">¿Cuánto cuesta y cuánto tarda?</summary>
+            <p class="faq__a">Depende de lo que necesites, por eso no hay una tarifa única. Después de charlar la idea te mandamos una propuesta a medida, sin costo, con qué vamos a hacer, en cuánto tiempo y cuánto cuesta. Y decidís sin compromiso.</p>
+          </details>
+          <details class="faq__item">
+            <summary class="faq__q">¿Cómo es el proceso de trabajo?</summary>
+            <p class="faq__a">Son cuatro pasos: nos contás la idea, te mandamos la propuesta a medida sin costo, desarrollamos por etapas con un link para que pruebes cada avance, y lo lanzamos con soporte. Así sabés siempre en qué punto está tu proyecto.</p>
+          </details>
+          <details class="faq__item">
+            <summary class="faq__q">¿Pueden hacerme una tienda online propia, sin depender de un marketplace?</summary>
+            <p class="faq__a">Sí. VEZZA Shop es una tienda online con tu propio link: catálogo, carrito, checkout y un panel para manejar pedidos y productos. Podés probarla 7 días gratis en <a href="https://tiendas.vezzadev.com">tiendas.vezzadev.com</a>.</p>
+          </details>
+          <details class="faq__item">
+            <summary class="faq__q">¿Qué tareas se pueden automatizar?</summary>
+            <p class="faq__a">Mensajes, planillas, avisos y reportes que hoy hacés a mano, para que se hagan solos y ganes horas cada semana. Por ejemplo, avisos automáticos para que ninguna consulta quede sin contestar.</p>
+          </details>
+          <details class="faq__item">
+            <summary class="faq__q">¿Trabajan con clientes de otras ciudades o países?</summary>
+            <p class="faq__a">VEZZA está en Argentina y trabaja a distancia: la charla, la propuesta y las pruebas de cada avance se hacen online, así que podemos trabajar con proyectos de cualquier lugar.</p>
+          </details>
+          <details class="faq__item">
+            <summary class="faq__q">¿Cómo empiezo?</summary>
+            <p class="faq__a">Completá el <a href="#contacto">formulario de contacto</a> o escribinos por <a href="https://www.instagram.com/vezza.dev/" target="_blank" rel="noopener">Instagram</a>. Te respondemos para charlar la idea y después te mandamos la propuesta sin costo.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ CONTACTO ============ -->
     <section class="section contact" id="contacto" aria-labelledby="contacto-title">
       <div class="container contact__grid">
@@ -414,6 +668,7 @@
           <li><a href="#servicios">Servicios</a></li>
           <li><a href="#proceso">Proceso</a></li>
           <li><a href="#tu-marca">Tu marca</a></li>
+          <li><a href="#preguntas">Preguntas</a></li>
           <li><a href="#contacto">Contacto</a></li>
           <li><a href="https://www.instagram.com/vezza.dev/" target="_blank" rel="noopener">Instagram</a></li>
         </ul>

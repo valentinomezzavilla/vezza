@@ -700,6 +700,77 @@ html.menu-open { overflow: hidden; }
   .needs__grid { grid-template-columns: repeat(3, 1fr); }
 }
 
+/* ---------- 11b. Preguntas frecuentes ---------- */
+/* Misma estructura que Contacto: la línea divisoria respeta los márgenes.
+   Cada pregunta es un <details> nativo: funciona sin JS y el texto siempre está en el HTML. */
+.faq { padding-top: 0; }
+.faq__grid {
+  display: grid;
+  gap: var(--space-7);
+  border-top: var(--line);
+  padding-top: var(--section-y);
+}
+.faq__intro .lead { margin-top: var(--space-5); }
+
+.faq__list { border-bottom: var(--line); }
+.faq__item { border-top: var(--line); }
+
+.faq__q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 3rem;
+  padding: clamp(1.1rem, 0.8rem + 1.2vw, 1.75rem) 0;
+  font-size: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  list-style: none;
+}
+.faq__q::-webkit-details-marker { display: none; }
+.faq__q:focus-visible { outline-offset: -2px; }
+
+/* "+" que pasa a "−" (dos barras: la vertical se encoge a 0 al abrir) */
+.faq__q::after {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-right: var(--space-1);
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  transition: background-size var(--dur) var(--ease-out);
+}
+.faq__item[open] > .faq__q::after {
+  background-size: 100% 2px, 2px 0;
+}
+
+.faq__a {
+  max-width: var(--measure);
+  padding: 0 0 clamp(1.25rem, 0.8rem + 1.6vw, 2rem);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.faq__a a {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+.faq__a a:hover { color: var(--accent-hover); }
+
+@media (min-width: 60em) {
+  .faq__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    gap: clamp(var(--space-8), 7vw, var(--space-10));
+    align-items: start;
+  }
+}
+
 /* ---------- 12. Contacto ---------- */
 /* La línea divisoria respeta los márgenes, como en el post de servicios */
 .contact { padding-top: 0; }

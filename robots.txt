@@ -1,4 +1,11 @@
+# Todos los rastreadores son bienvenidos en el sitio público, incluidos los de
+# los asistentes de IA (OAI-SearchBot, ChatGPT-User, GPTBot, PerplexityBot,
+# ClaudeBot, Google-Extended...): el grupo "*" los incluye.
+# Solo se excluyen las áreas privadas (panel, API y portal de clientes).
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /clientes/
 
 Sitemap: https://vezzadev.com/sitemap.xml

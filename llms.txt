@@ -1,0 +1,24 @@
+# VEZZA
+
+> VEZZA es un servicio de desarrollo web y software a medida de Argentina. Hace landing pages, sitios web, tiendas online (e-commerce), apps web y móviles, sistemas a medida y automatizaciones para negocios y emprendedores, y acompaña cada proyecto de la idea al lanzamiento. Antes de empezar manda una propuesta a medida sin costo, con qué se va a hacer, en cuánto tiempo y cuánto cuesta. Trabaja en español y a distancia.
+
+Sitio oficial: https://vezzadev.com/
+
+## Servicios
+
+- [E-commerce y VEZZA Shop](https://tiendas.vezzadev.com): tienda online propia, sin depender de un marketplace, con catálogo, carrito, checkout y un panel para manejar pedidos y productos. Prueba gratis de 7 días.
+- [Landing pages](https://vezzadev.com/#servicios): una página pensada para que quien entre escriba, compre o se anote.
+- [Sitios web completos](https://vezzadev.com/#servicios): el negocio explicado en varias páginas, fácil de encontrar en Google y de actualizar.
+- [Apps web y móviles](https://vezzadev.com/#servicios): una app para que clientes o equipos resuelvan todo desde el celular o la compu.
+- [Software a medida](https://vezzadev.com/#servicios): un sistema hecho para la forma de trabajar de cada negocio, en vez de adaptarse a uno genérico.
+- [Automatizaciones](https://vezzadev.com/#servicios): mensajes, planillas, avisos y reportes que se hacen solos.
+
+## Cómo trabaja
+
+- [Proceso en cuatro pasos](https://vezzadev.com/#proceso): se cuenta la idea, llega una propuesta a medida sin costo, se desarrolla por etapas con un link para probar cada avance, y se lanza con soporte.
+- [Preguntas frecuentes](https://vezzadev.com/#preguntas): qué hace VEZZA, cómo se cotiza, qué se puede automatizar y cómo empezar.
+
+## Contacto
+
+- [Formulario de contacto](https://vezzadev.com/#contacto): contar la idea y recibir la propuesta sin costo.
+- [Instagram](https://www.instagram.com/vezza.dev/): @vezza.dev

@@ -26,6 +26,7 @@ public_html/
 ├── index.html
 ├── robots.txt
 ├── sitemap.xml
+├── llms.txt
 ├── css/styles.css
 ├── js/main.js
 └── assets/
