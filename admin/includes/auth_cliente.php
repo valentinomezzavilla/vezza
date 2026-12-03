@@ -73,16 +73,31 @@ function cliente_auth_attempt(string $email, string $clave, string $ip): string
     return 'invalido';
 }
 
-/** Abre la sesión del portal de $u (fila de usuarios_cliente con contraseña). La usan el login y el acceso desde un sistema. */
+/** Abre la sesión del portal de $u (fila de usuarios_cliente con contraseña): el login con email y contraseña. */
 function cliente_sesion_abrir(array $u): void
+{
+    cliente_sesion_iniciar(['usuario_id' => (int)$u['id'], 'huella' => cliente_huella($u['password_hash'])]);
+    db()->prepare('UPDATE usuarios_cliente SET ultimo_login = NOW() WHERE id = ?')->execute([$u['id']]);
+}
+
+/**
+ * Abre la sesión del portal desde el sistema del cliente (spec 2026-12-03-acceso-desde-el-sistema-design): el cliente ya se
+ * identificó en su sistema, así que no hace falta cuenta ni contraseña del portal. $acceso trae `sistema_id` y `token_hash` del
+ * sistema; la sesión vale mientras ese token siga siendo el del sistema (generar uno nuevo la corta).
+ */
+function cliente_sesion_abrir_desde_sistema(array $acceso): void
+{
+    cliente_sesion_iniciar(['sistema_id' => (int)$acceso['sistema_id'], 'huella' => cliente_huella($acceso['token_hash'])]);
+}
+
+function cliente_sesion_iniciar(array $sesion): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_regenerate_id(true);
     }
-    $_SESSION['cliente'] = ['usuario_id' => (int)$u['id'], 'huella' => cliente_huella($u['password_hash'])];
+    $_SESSION['cliente'] = $sesion;
     $_SESSION['last_activity'] = time();
     unset($_SESSION['csrf']);
-    db()->prepare('UPDATE usuarios_cliente SET ultimo_login = NOW() WHERE id = ?')->execute([$u['id']]);
 }
 
 function cliente_logged(): bool
@@ -91,13 +106,30 @@ function cliente_logged(): bool
 }
 
 /**
- * Usuario del portal con la sesión abierta, o null. Se relee de la base en cada request:
- * desactivar un acceso corta la sesión en el siguiente request.
+ * Quién tiene la sesión abierta, o null. Se relee de la base en cada request: desactivar un acceso (o, en una sesión abierta
+ * desde un sistema, generar un token nuevo para ese sistema o desactivar el acceso del cliente) corta la sesión en el siguiente.
+ * `usuario_id` es null cuando entró desde su sistema y no tiene cuenta propia del portal.
  */
 function cliente_actual(): ?array
 {
     $s = $_SESSION['cliente'] ?? null;
-    if (!is_array($s) || !isset($s['usuario_id'], $s['huella']) || !is_string($s['huella'])) {
+    if (!is_array($s) || !is_string($s['huella'] ?? null)) {
+        return null;
+    }
+    if (isset($s['sistema_id'])) {
+        $f = q_one(
+            'SELECT s.cliente_id, s.token_hash, c.email,
+                    EXISTS (SELECT 1 FROM usuarios_cliente u WHERE u.cliente_id = s.cliente_id AND u.activo = 0) AS desactivado
+             FROM sistemas s JOIN clientes c ON c.id = s.cliente_id WHERE s.id = ?',
+            [(int)$s['sistema_id']]
+        );
+        if ($f === null || $f['token_hash'] === null || (int)$f['desactivado'] === 1 || !hash_equals(cliente_huella($f['token_hash']), $s['huella'])) {
+            unset($_SESSION['cliente']);
+            return null;
+        }
+        return ['usuario_id' => null, 'cliente_id' => (int)$f['cliente_id'], 'email' => (string)($f['email'] ?? '')];
+    }
+    if (!isset($s['usuario_id'])) {
         return null;
     }
     $u = q_one(

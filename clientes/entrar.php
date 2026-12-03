@@ -8,25 +8,25 @@ require __DIR__ . '/../admin/includes/bootstrap.php';
 // puede considerarse ajeno y no llevarla. Con `Refresh`, el pedido a /clientes nace en esta misma página.
 session_boot_cliente();
 $token = is_string($_GET['t'] ?? null) ? $_GET['t'] : '';
-$usuario = acceso_sistema_consumir($token, client_ip());
+$acceso = acceso_sistema_consumir($token, client_ip());
 header('Referrer-Policy: no-referrer');
-if ($usuario !== null) {
-    cliente_sesion_abrir($usuario);
+if ($acceso !== null) {
+    cliente_sesion_abrir_desde_sistema($acceso);
     header('Refresh: 0; url=/clientes');
 } else {
     http_response_code(410);
 }
 
-portal_inicio($usuario !== null ? 'Ingresando' : 'Acceso vencido', 'portal-auth');
+portal_inicio($acceso !== null ? 'Ingresando' : 'Acceso vencido', 'portal-auth');
 ?>
 <main id="main" class="portal-auth-card card" tabindex="-1">
-  <?php if ($usuario !== null): ?>
+  <?php if ($acceso !== null): ?>
     <h1>Entrando a tu portal…</h1>
     <p>Si no pasa nada, <a href="/clientes">continuá acá</a>.</p>
   <?php else: ?>
     <h1>Este acceso venció</h1>
-    <p>El link ya se usó o pasaron más de <?= ACCESO_SISTEMA_MINUTOS ?> minutos. Ingresá con tu email y tu contraseña.</p>
-    <a class="btn" href="/clientes/login">Ir a ingresar</a>
+    <p>El link ya se usó o pasaron más de <?= ACCESO_SISTEMA_MINUTOS ?> minutos. Volvé a tu sistema y tocá <strong>Pagar en el portal de VEZZA</strong> otra vez.</p>
+    <a class="btn" href="/clientes/login">Tengo una cuenta del portal</a>
   <?php endif; ?>
 </main>
 <?php

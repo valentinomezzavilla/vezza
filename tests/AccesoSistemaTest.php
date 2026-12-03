@@ -4,15 +4,14 @@ declare(strict_types=1);
 final class AccesoSistemaTest extends DbTestCase
 {
     private int $cliente;
-    private int $usuario;
     private array $sistema;
 
     protected function setUp(): void
     {
         parent::setUp();
         env_set('PORTAL_URL', 'https://portal.test');
+        // Sin cuenta propia del portal: alcanza con estar identificado en su sistema.
         $this->cliente = $this->crearCliente('Pescadería Valle Viejo');
-        $this->usuario = $this->crearUsuarioCliente($this->cliente, 'ana@sol.com', 'secreta1');
         $this->sistema = sistemas_create(['cliente_id' => $this->cliente, 'nombre' => 'Sistema de gestión']);
     }
 
@@ -88,23 +87,24 @@ final class AccesoSistemaTest extends DbTestCase
         $this->assertSame(0, $this->accesos());
     }
 
-    public function test_sin_acceso_invitado_o_desactivado_devuelve_el_portal_comun_sin_crear_nada(): void
+    public function test_no_hace_falta_cuenta_del_portal_ni_haberla_activado(): void
     {
-        $casos = [
-            'sin acceso' => null,
-            'invitado' => ['invitado@x.com', null, true],
-            'desactivado' => ['off@x.com', 'secreta1', false],
-        ];
-        foreach ($casos as $nombre => $usuario) {
-            $cliente = $this->crearCliente($nombre);
-            if ($usuario !== null) {
-                $this->crearUsuarioCliente($cliente, ...$usuario);
-            }
-            $s = sistemas_create(['cliente_id' => $cliente, 'nombre' => $nombre]);
-            [$status, $cuerpo] = $this->pedir($s['token']);
-            $this->assertSame(200, $status, $nombre);
-            $this->assertSame('https://portal.test/clientes', $cuerpo['data']['url'], $nombre);
+        $invitado = $this->crearCliente('Invitado');
+        $this->crearUsuarioCliente($invitado, 'invitado@x.com', null);
+        foreach ([$this->sistema, sistemas_create(['cliente_id' => $invitado, 'nombre' => 'Invitado'])] as $sistema) {
+            [$status, $cuerpo] = $this->pedir($sistema['token']);
+            $this->assertSame(200, $status);
+            $this->assertStringStartsWith('https://portal.test/clientes/entrar?t=', $cuerpo['data']['url']);
         }
+        $this->assertSame(2, $this->accesos());
+    }
+
+    public function test_con_el_acceso_desactivado_devuelve_el_portal_comun_sin_crear_nada(): void
+    {
+        $this->crearUsuarioCliente($this->cliente, 'off@x.com', 'secreta1', false);
+        [$status, $cuerpo] = $this->pedir($this->sistema['token']);
+        $this->assertSame(200, $status);
+        $this->assertSame('https://portal.test/clientes', $cuerpo['data']['url']);
         $this->assertSame(0, $this->accesos());
     }
 
@@ -115,9 +115,7 @@ final class AccesoSistemaTest extends DbTestCase
         }
         $this->assertSame(429, $this->pedir($this->sistema['token'])[0]);
 
-        $otroCliente = $this->crearCliente('Otro');
-        $this->crearUsuarioCliente($otroCliente, 'otro@x.com', 'secreta1');
-        $otro = sistemas_create(['cliente_id' => $otroCliente, 'nombre' => 'Otro sistema']);
+        $otro = sistemas_create(['cliente_id' => $this->crearCliente('Otro'), 'nombre' => 'Otro sistema']);
         $this->assertSame(200, $this->pedir($otro['token'])[0], 'El límite es por sistema');
 
         db()->exec('UPDATE accesos_sistema SET creado_en = NOW() - INTERVAL 2 MINUTE');
@@ -144,11 +142,12 @@ final class AccesoSistemaTest extends DbTestCase
 
     // ---- usar el link ----
 
-    public function test_el_link_devuelve_el_usuario_del_cliente_del_sistema_y_queda_usado(): void
+    public function test_el_link_devuelve_el_sistema_que_lo_pidio_y_queda_usado(): void
     {
         $token = $this->tokenNuevo();
-        $u = acceso_sistema_consumir($token, '1.2.3.4');
-        $this->assertSame($this->usuario, (int)$u['id']);
+        $acceso = acceso_sistema_consumir($token, '1.2.3.4');
+        $this->assertSame($this->sistema['id'], (int)$acceso['sistema_id']);
+        $this->assertSame(hash('sha256', $this->sistema['token']), $acceso['token_hash']);
 
         $fila = q_one('SELECT * FROM accesos_sistema');
         $this->assertNotNull($fila['usado_en']);
@@ -178,20 +177,10 @@ final class AccesoSistemaTest extends DbTestCase
         }
     }
 
-    public function test_cada_sistema_abre_solo_la_sesion_de_su_cliente(): void
-    {
-        $otroCliente = $this->crearCliente('Otro');
-        $otroUsuario = $this->crearUsuarioCliente($otroCliente, 'otro@x.com', 'secreta1');
-        $otro = sistemas_create(['cliente_id' => $otroCliente, 'nombre' => 'Otro sistema']);
-
-        $this->assertSame($otroUsuario, (int)acceso_sistema_consumir($this->tokenNuevo($otro), '1.2.3.4')['id']);
-        $this->assertSame($this->usuario, (int)acceso_sistema_consumir($this->tokenNuevo(), '1.2.3.4')['id']);
-    }
-
     public function test_si_se_desactiva_el_acceso_entre_el_pedido_y_el_uso_no_entra(): void
     {
         $token = $this->tokenNuevo();
-        crud_update('usuarios_cliente', $this->usuario, ['activo' => 0]);
+        $this->crearUsuarioCliente($this->cliente, 'off@x.com', 'secreta1', false);
         $this->assertNull(acceso_sistema_consumir($token, '1.2.3.4'));
     }
 
@@ -209,24 +198,67 @@ final class AccesoSistemaTest extends DbTestCase
 
     // ---- la sesión ----
 
-    public function test_abrir_la_sesion_deja_al_cliente_adentro_y_renueva_el_csrf(): void
+    private function entrar(?array $sistema = null): void
+    {
+        cliente_sesion_abrir_desde_sistema(acceso_sistema_consumir($this->tokenNuevo($sistema), '1.2.3.4'));
+    }
+
+    public function test_el_cliente_entra_sin_cuenta_del_portal_y_se_renueva_el_csrf(): void
     {
         $_SESSION['csrf'] = 'viejo';
-        $u = acceso_sistema_consumir($this->tokenNuevo(), '1.2.3.4');
-        cliente_sesion_abrir($u);
+        $this->entrar();
 
         $this->assertTrue(cliente_logged());
         $this->assertSame($this->cliente, require_cliente_api());
+        $this->assertSame(['usuario_id' => null, 'cliente_id' => $this->cliente, 'email' => ''], cliente_actual());
         $this->assertArrayNotHasKey('csrf', $_SESSION);
-        $this->assertNotNull(q_val('SELECT ultimo_login FROM usuarios_cliente WHERE id = ?', [$this->usuario]));
+        $this->assertSame(0, (int)q_val('SELECT COUNT(*) FROM usuarios_cliente'), 'No se crea ninguna cuenta');
     }
 
-    public function test_la_sesion_abierta_desde_el_sistema_se_corta_si_el_cliente_cambia_su_contrasena(): void
+    public function test_cada_sistema_abre_solo_la_sesion_de_su_cliente(): void
     {
-        cliente_sesion_abrir(acceso_sistema_consumir($this->tokenNuevo(), '1.2.3.4'));
+        $otroCliente = $this->crearCliente('Otro');
+        $otro = sistemas_create(['cliente_id' => $otroCliente, 'nombre' => 'Otro sistema']);
+
+        $this->entrar($otro);
+        $this->assertSame($otroCliente, require_cliente_api());
+        $this->entrar();
+        $this->assertSame($this->cliente, require_cliente_api());
+    }
+
+    public function test_la_sesion_se_corta_si_se_genera_un_token_nuevo_para_el_sistema(): void
+    {
+        $this->entrar();
         $this->assertSame($this->cliente, require_cliente_api());
 
-        crud_update('usuarios_cliente', $this->usuario, ['password_hash' => cliente_hash_clave('otra-clave')]);
+        sistema_token_generar($this->sistema['id']);
+        $this->assertHttp(401, fn() => require_cliente_api());
+    }
+
+    public function test_la_sesion_se_corta_si_se_borra_el_sistema(): void
+    {
+        $this->entrar();
+        sistemas_delete($this->sistema['id']);
+        $this->assertHttp(401, fn() => require_cliente_api());
+    }
+
+    public function test_la_sesion_se_corta_si_se_desactiva_el_acceso_del_cliente(): void
+    {
+        $this->crearUsuarioCliente($this->cliente, 'ana@sol.com', 'secreta1');
+        $this->entrar();
+        $this->assertSame($this->cliente, require_cliente_api());
+
+        acceso_cliente_set_activo($this->cliente, false);
+        $this->assertHttp(401, fn() => require_cliente_api());
+    }
+
+    public function test_el_login_con_email_y_contrasena_sigue_andando_y_corta_al_cambiar_la_contrasena(): void
+    {
+        $usuario = $this->crearUsuarioCliente($this->cliente, 'ana@sol.com', 'secreta1');
+        $this->assertSame('ok', cliente_auth_attempt('ana@sol.com', 'secreta1', '1.1.1.1'));
+        $this->assertSame(['usuario_id' => $usuario, 'cliente_id' => $this->cliente, 'email' => 'ana@sol.com'], cliente_actual());
+
+        crud_update('usuarios_cliente', $usuario, ['password_hash' => cliente_hash_clave('otra-clave')]);
         $this->assertHttp(401, fn() => require_cliente_api());
     }
 }
