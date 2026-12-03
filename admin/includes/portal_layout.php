@@ -40,6 +40,28 @@ function portal_fin(): void
 }
 
 /**
+ * Lleva el navegador a un sitio de afuera (Mercado Pago) desde un formulario del portal. Con una página de paso y `Refresh`, no con un
+ * 303: el CSP del portal tiene form-action 'self', y Chrome lo aplica también a la redirección que sigue a un formulario, así que el
+ * botón no hacía nada. El pedido a la página de paso es el del formulario; el salto que sigue ya es una navegación común.
+ */
+function portal_ir_a(string $url): never
+{
+    if (!str_starts_with($url, 'https://')) {
+        throw new RuntimeException('Destino de pago que no es https');
+    }
+    header('Refresh: 0; url=' . $url);
+    portal_inicio('Mercado Pago', 'portal-auth');
+    ?>
+<main id="main" class="portal-auth-card card" tabindex="-1">
+  <h1>Te llevamos a Mercado Pago…</h1>
+  <p>Si no pasa nada, <a href="<?= e($url) ?>">continuá acá</a>.</p>
+</main>
+    <?php
+    portal_fin();
+    exit;
+}
+
+/**
  * Pantalla para elegir contraseña con un token (activar la cuenta o recuperarla).
  * Un token ausente, malformado o que no es texto se trata como inválido: muestra "link vencido", nunca un error.
  */

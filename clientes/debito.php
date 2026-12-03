@@ -12,7 +12,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
 try {
     csrf_check(is_string($_POST['csrf'] ?? null) ? $_POST['csrf'] : null);
     $id = is_string($_POST['suscripcion_id'] ?? null) && ctype_digit($_POST['suscripcion_id']) ? (int)$_POST['suscripcion_id'] : 0;
-    header('Location: ' . portal_activar_debito($clienteId, $id), true, 303);
+    portal_ir_a(portal_activar_debito($clienteId, $id));
 } catch (Throwable $e) {
     if (!$e instanceof HttpError) {
         error_log('[portal] ' . $e);

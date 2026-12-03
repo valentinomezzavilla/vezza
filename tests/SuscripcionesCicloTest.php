@@ -593,15 +593,15 @@ final class SuscripcionesCicloTest extends DbTestCase
 
     // ---- vencimiento fijo con débito ----
 
-    public function test_el_debito_nuevo_cobra_el_dia_de_vencimiento(): void
+    public function test_el_debito_nuevo_arranca_el_dia_de_vencimiento(): void
     {
         env_set('MP_ACCESS_TOKEN', 'TEST-123');
         $this->mpRespuesta = ['id' => 'pre-9', 'init_point' => 'https://mp.test/pre-9'];
         $s = $this->susc(['fecha_proximo_cobro' => '2026-04-05']);
         suscripcion_pasar_a_debito($s['id']);
         $recurrente = $this->llamadas[0][2]['auto_recurring'];
-        $this->assertSame(5, $recurrente['billing_day']);
-        $this->assertFalse($recurrente['billing_day_proportional']);
+        $this->assertArrayNotHasKey('billing_day', $recurrente, 'billing_day es solo de los planes: el día lo fija start_date');
+        $this->assertArrayNotHasKey('billing_day_proportional', $recurrente);
         $this->assertSame('2026-04-05T12:00:00.000-03:00', $recurrente['start_date']);
     }
 

@@ -236,7 +236,7 @@ final class PagosPortalTest extends DbTestCase
         $link = portal_activar_debito($this->cliente, $s['id']);
         $this->assertSame('https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_id=pre-9', $link);
         $cuerpo = end($this->llamadas)[2];
-        $this->assertSame(5, $cuerpo['auto_recurring']['billing_day']);
+        $this->assertArrayNotHasKey('billing_day', $cuerpo['auto_recurring']);
         $this->assertSame('2026-12-05T12:00:00.000-03:00', $cuerpo['auto_recurring']['start_date']);
 
         $p = portal_suscripcion($this->cliente, $s['id']);

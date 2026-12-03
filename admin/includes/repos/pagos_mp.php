@@ -36,7 +36,7 @@ function mp_pago_normalizar(array $p): array
         'moneda' => strtoupper((string)($p['currency_id'] ?? '')),
         'referencia_externa' => (string)($p['external_reference'] ?? ''),
         'preapproval_id' => (string)$preapproval,
-        // credit_card, debit_card, account_money, ticket (efectivo)... *a confirmar*: payment_type_id de GET /v1/payments/{id}.
+        // credit_card, debit_card, account_money, ticket (efectivo)... payment_type_id de GET /v1/payments/{id}.
         'tipo' => (string)($p['payment_type_id'] ?? ''),
     ];
 }

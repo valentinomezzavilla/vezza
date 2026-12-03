@@ -191,8 +191,9 @@ function suscripciones_cliente_update(int $id, array $input): array
 }
 
 /**
- * Con un débito vivo, el día nuevo se cambia también en Mercado Pago (billing_day, *a confirmar*). Si Mercado Pago no lo acepta,
- * no se cambia nada: el admin tiene que pedir el débito de nuevo.
+ * Con un débito vivo, el día nuevo se cambia también en Mercado Pago (billing_day). UNCONFIRMED: la referencia lo documenta solo
+ * para planes, no para modificar una suscripción sin plan; probar en el sandbox. Si Mercado Pago no lo acepta, no se cambia nada:
+ * el admin tiene que pedir el débito de nuevo.
  */
 function suscripcion_cambiar_dia_debito(array $s, int $dia): void
 {

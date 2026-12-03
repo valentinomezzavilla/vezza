@@ -273,9 +273,13 @@ Cada cliente puede pagar su suscripción mensual por **débito automático de Me
 3. Agregá al `.env` del servidor (un nivel arriba de `public_html`):
 
    ```dotenv
-   MP_ACCESS_TOKEN=APP_USR-...   # Credenciales → Access Token (de prueba primero, de producción después)
-   MP_WEBHOOK_SECRET=...         # la clave secreta del paso 2
+   # Credenciales → Access Token (de prueba primero, de producción después)
+   MP_ACCESS_TOKEN=APP_USR-...
+   # La clave secreta del paso 2
+   MP_WEBHOOK_SECRET=...
    ```
+
+   Cada valor va solo en su línea: el `.env` no admite comentarios al final de una línea (un `# ...` después del valor pasaría a ser parte del valor y la firma nunca validaría).
 
    Sin `MP_ACCESS_TOKEN` el débito automático no se ofrece en el admin; registrar pagos a mano sigue funcionando.
 4. **Mails.** Los dos avisos (cambio de precio y baja) los manda el workflow "VEZZA · Mails del portal", que ya acepta `precio_cambiado` y `suscripcion_cancelada`: no hay que importar nada. Si algún día armás otro n8n, ver `docs/n8n/README.md`. Sin el workflow la app funciona igual: cada acción avisa en pantalla si el mail no salió.
@@ -288,13 +292,13 @@ Esto lo hacés vos, con tus credenciales de Mercado Pago; el código se probó c
 
 1. Con credenciales y usuarios de **prueba** de Mercado Pago: creá una suscripción en ARS, **Pasar a débito**, copiá el link de alta, autorizalo con la tarjeta de prueba y comprobá que la suscripción pasa a **débito**, que llega el cobro y que el "pago hasta" avanza un mes.
 2. Probá un pago rechazado y una baja hecha desde la cuenta de Mercado Pago: la suscripción tiene que volver a **transferencia** (sigue activa) y el cliente recibe el mail `suscripcion_cancelada` con `motivo` `debito`.
-3. Confirmá lo que no se pudo verificar contra la documentación (todo vive en `admin/includes/mercadopago.php` y `admin/includes/repos/pagos_mp.php`):
-   - que la respuesta de crear la suscripción traiga `init_point`;
-   - si la baja se escribe `cancelled` o `canceled` (la app acepta las dos al leer, pero al cancelar manda `cancelled`);
+3. Confirmá lo que no se pudo verificar contra la documentación (la referencia y el SDK oficial ya confirmaron los campos y las respuestas; todo vive en `admin/includes/mercadopago.php` y `admin/includes/repos/pagos_mp.php`):
+   - que cancelar con `cancelled` funcione (la app acepta `cancelled` y `canceled` al leer);
    - el valor para reactivar una suscripción pausada (`authorized`);
    - que `PUT /preapproval` acepte cambiar el monto, también en una suscripción todavía pendiente de autorización;
    - que `start_date` en el futuro difiera de verdad el primer cobro;
-   - la fórmula de la firma de los webhooks de suscripciones;
+   - que un aviso real de suscripción pase la verificación de firma (la fórmula es la de la guía de webhooks);
+   - que cambiar el día de vencimiento de un débito vivo funcione (`billing_day` está documentado solo para planes);
    - que los pagos de un débito traigan la `external_reference` `susc-{id}` (de eso depende **Sincronizar**) y dónde viene el id de su suscripción.
 4. Hacé un **pago real de bajo monto** (por ejemplo `$100`) con una suscripción propia y comprobá que se refleja; recién entonces cargale el débito a un cliente real. Revisá el admin a 360 px de ancho en un celular.
 
@@ -324,7 +328,7 @@ Cada suscripción vence un día fijo de cada mes (del 1 al 28). Su "próximo ven
 1. **Hacé una copia de la base** y aplicá la migración `005_vencimiento_fijo` desde `/admin/migraciones`. Las suscripciones que ya existen pasan a vencer **el 5** y su próximo vencimiento pasa al primer 5 igual o posterior a la fecha que tenían (por ejemplo, 1/12 → 5/12 y 20/12 → 5/1): nadie queda vencido por el cambio.
 2. Revisá en **Cobros → Suscripciones mensuales** que las fechas hayan quedado como esperabas. Para otro día, **Editar** en la suscripción.
 3. Las altas nuevas vencen, por defecto, el día de la fecha de inicio (del 29 al 31, el 28). Se puede elegir otro día en el formulario.
-4. Con débito automático, Mercado Pago cobra el día de vencimiento (`billing_day`, *a confirmar con credenciales de prueba*). Cambiar el día de una suscripción con débito lo cambia también en Mercado Pago; si Mercado Pago no lo acepta, no se cambia nada.
+4. Con débito automático, el débito arranca en el próximo vencimiento (`start_date`) y Mercado Pago repite el cobro cada mes desde ese día. Cambiar el día de una suscripción con débito intenta cambiarlo también en Mercado Pago (`billing_day`, que su referencia documenta solo para planes: *probar en el sandbox*); si Mercado Pago no lo acepta, no se cambia nada y hay que pedir el débito de nuevo. Si el vencimiento ya pasó, el débito empieza apenas el cliente autoriza y ese día pasa a ser el de cobro.
 
 ## Comprobantes de pago
 
@@ -353,7 +357,7 @@ En el portal, cada suscripción activa en pesos tiene **Pagar $X con Mercado Pag
 
 1. Aplicá la migración `008_pagos_portal`.
 2. En la aplicación de Mercado Pago de VEZZA, en **Webhooks**, sumá el evento **Pagos** (`payment`) a la misma URL `https://vezzadev.com/api/mp-webhook`.
-3. *A confirmar con credenciales de prueba* (no se pudo leer la documentación al programarlo; todo vive en `mp_crear_preferencia` y `mp_procesar_pago_portal`): los campos de la preferencia (`items`, `external_reference`, `notification_url`, `back_urls`, `auto_return`, `expiration_date_to`), que un pago en efectivo mande un segundo aviso al aprobarse y `payment_type_id` del pago.
+3. Los campos de la preferencia y del pago están confirmados contra la referencia de Mercado Pago. *A confirmar con credenciales de prueba* (todo vive en `mp_crear_preferencia` y `mp_procesar_pago_portal`): que un pago en efectivo mande un segundo aviso al aprobarse y que su `payment_type_id` sea `ticket`.
 4. Probá con un usuario de prueba: pagar con tarjeta, pagar en efectivo, y que en los dos casos el vencimiento avance un mes y llegue el comprobante.
 
 ### Por transferencia

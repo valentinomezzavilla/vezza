@@ -32,7 +32,7 @@ Se apoya en `2026-11-25-pagos-estilo-vezzashop-design.md` (planes, suscripciones
   - Cambia el comportamiento actual de "Registrar pago" (`avance = max_hoy`), que hoy cuenta desde hoy si el cliente estaba atrasado. Con día fijo, un cliente con tres meses adeudados que paga uno sigue vencido: debe los otros dos. Si hubo una pausa o un arreglo, el admin corrige el vencimiento a mano desde Editar.
   - El débito ya avanza desde la fecha (`avance = fecha`). Se quita la excepción de "atrasado por meses → desde hoy" por la misma razón.
 - **Cambiar el día** de una suscripción mueve el próximo vencimiento al nuevo día **del mismo mes**, y el formulario muestra cómo queda antes de guardar. Con un débito vivo, el día se cambia también en Mercado Pago; si Mercado Pago no lo permite (*a confirmar*), el cambio se rechaza con un aviso para pedir el débito de nuevo.
-- **Débito nuevo:** el preapproval se crea con `start_date` = próximo vencimiento y `billing_day` = día de vencimiento (*a confirmar los dos nombres*).
+- **Débito nuevo:** el preapproval se crea con `start_date` = próximo vencimiento, sin `billing_day` (la referencia de Mercado Pago lo documenta solo para planes, 2026-12-03): Mercado Pago repite el cobro cada mes desde esa fecha.
 
 ### Migración `005_vencimiento_fijo`
 - Agrega `dia_vencimiento TINYINT UNSIGNED NOT NULL DEFAULT 5`.
@@ -124,7 +124,7 @@ Desde la sesión en que se escribió este diseño no se pudo leer la documentaci
 - Preferencia: `items[].title/quantity/unit_price/currency_id`, `external_reference`, `notification_url`, `back_urls`, `auto_return`, `expiration_date_to` y que la respuesta traiga `init_point`.
 - Que en Argentina Checkout Pro ofrezca tarjeta, dinero en cuenta y efectivo, y que un pago en efectivo mande otro aviso al aprobarse.
 - Tema del webhook `payment` y los campos de `GET /v1/payments/{id}`: `status`, `external_reference`, `transaction_amount`, `currency_id`, `payment_type_id`.
-- Débito: `auto_recurring.billing_day` (rango 1 a 28) y si se puede cambiar con `PUT /preapproval/{id}`.
+- Débito: si `auto_recurring.billing_day` se puede cambiar con `PUT /preapproval/{id}` (en la referencia es solo de los planes).
 
 ## 13. Tests
 

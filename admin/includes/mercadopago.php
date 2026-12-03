@@ -5,9 +5,8 @@ declare(strict_types=1);
  * Cliente mínimo de la API de Mercado Pago (sin SDK). Credenciales por env: MP_ACCESS_TOKEN
  * (API) y MP_WEBHOOK_SECRET (firma de las notificaciones; lo lee quien llama a mp_firma_valida).
  *
- * Estado de la verificación contra la documentación (consultada el 2026-10-27, mercadopago.com.ar/developers).
- * Lo que dice "CONFIRMADO" salió de una página de los docs; "UNCONFIRMED" es lo que no se pudo leer
- * (los endpoints de referencia de la API devolvían 404 al bajarlos) y hay que probar contra el sandbox.
+ * Verificado contra la referencia de la API (mercadopago.com.ar/developers/es/reference, 2026-12-03) y el SDK oficial de Node.
+ * Lo que dice "UNCONFIRMED" no está en esas fuentes y hay que probarlo en el sandbox.
  */
 
 final class MercadoPago
@@ -75,8 +74,8 @@ function mp_id_y_link(array $r, string $que): array
 }
 
 /**
- * Un pago por id: GET /v1/payments/{id}. Interesan id, status, external_reference, transaction_amount (UNCONFIRMED:
- * no se pudo leer la referencia; los nombres son los que usa la API de pagos).
+ * Un pago por id: GET /v1/payments/{id}. Interesan id, status, external_reference, transaction_amount (llega como texto),
+ * currency_id y payment_type_id (CONFIRMADO en la referencia).
  */
 function mp_obtener_pago(string $id): array
 {
@@ -106,9 +105,10 @@ function mp_buscar_pagos(string $referenciaExterna): array
  *
  * Campos enviados (CONFIRMADOS en el ejemplo de "suscripción sin plan, pago pendiente" y en la referencia de
  * creación): reason, external_reference, payer_email, back_url, status='pending', auto_recurring.{frequency,
- * frequency_type='months', start_date, transaction_amount, currency_id}. UNCONFIRMED: la respuesta (id, init_point;
- * no hay ejemplo de respuesta en lo leído) y que start_date acepte una fecha futura con ese formato exacto. No se
- * manda notification_url: la URL de avisos de las suscripciones se configura en el panel de la aplicación.
+ * frequency_type='months', start_date, transaction_amount, currency_id}; la respuesta trae id, init_point y status='pending'
+ * (CONFIRMADO). UNCONFIRMED: que start_date acepte una fecha futura con ese formato exacto. No se manda billing_day:
+ * la referencia lo documenta solo para planes (preapproval_plan), no para una suscripción sin plan; el día de cobro lo fija
+ * start_date. No se manda notification_url: la URL de avisos de las suscripciones se configura en el panel de la aplicación.
  * back_url es la home: la landing no se toca y VEZZA no tiene una pantalla de "volver" para el cliente.
  *
  * @return array{id: string, init_point: string}
@@ -118,12 +118,6 @@ function mp_crear_preapproval(array $suscripcion, string $emailCliente, ?string 
     $recurrente = ['frequency' => 1, 'frequency_type' => 'months'];
     if ($inicio !== null) {
         $recurrente['start_date'] = $inicio;
-    }
-    // Vencimiento fijo: Mercado Pago cobra siempre el día de vencimiento de la suscripción, sin prorratear el primer mes.
-    // *A confirmar* los dos nombres (auto_recurring.billing_day, 1 a 28, y billing_day_proportional).
-    if (isset($suscripcion['dia_vencimiento'])) {
-        $recurrente['billing_day'] = (int)$suscripcion['dia_vencimiento'];
-        $recurrente['billing_day_proportional'] = false;
     }
     $recurrente += [
         'transaction_amount' => (float)$suscripcion['monto'],
@@ -164,7 +158,7 @@ function mp_configurado(): bool
     return MercadoPago::$transporte !== null || env('MP_ACCESS_TOKEN') !== null;
 }
 
-/** Una suscripción por id: GET /preapproval/{id}. Interesan id, status, auto_recurring, external_reference (UNCONFIRMED: no se pudo leer la referencia). */
+/** Una suscripción por id: GET /preapproval/{id}. Interesan id, status, auto_recurring, external_reference. */
 function mp_obtener_preapproval(string $id): array
 {
     return mp_request('GET', '/preapproval/' . rawurlencode($id));
@@ -196,9 +190,8 @@ function mp_reanudar_preapproval(string $id): void
 }
 
 /**
- * Cancela: PUT status='cancelled'. UNCONFIRMED la ortografía: la guía de administración escribe `canceled` (una sola
- * l) en la prosa, pero la API de Mercado Pago devuelve y documenta 'cancelled' en los estados de pagos y
- * suscripciones. Verificar en el sandbox antes de salir a producción.
+ * Cancela: PUT status='cancelled' (la ortografía del SDK oficial; la guía de administración escribe `canceled` en la prosa).
+ * Verificar en el sandbox antes de salir a producción.
  */
 function mp_cancelar_preapproval(string $id): void
 {
@@ -266,7 +259,7 @@ function mp_firma_valida(array $headers, string $dataId, string $secreto, ?int $
 /**
  * Un cobro de una suscripción (la "authorized payment" de un preapproval): GET /authorized_payments/{id}. Es lo que
  * anuncia la notificación subscription_authorized_payment. Interesan preapproval_id, status y payment.{id,status}
- * (UNCONFIRMED: no se pudo leer la referencia; los nombres son los de la API de suscripciones). Probar en el sandbox.
+ * (CONFIRMADO en la referencia).
  */
 function mp_obtener_cobro_recurrente(string $id): array
 {
