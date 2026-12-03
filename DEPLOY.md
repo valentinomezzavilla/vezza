@@ -377,3 +377,19 @@ Si Mercado Pago está configurado, cada suscripción mensual en pesos sin débit
 ### Botón "Pagar en el portal" en los sistemas
 
 `/api/sistema-cuenta` devuelve el link al portal y el día de vencimiento. En pesca, cada suscripción activa sin débito muestra **Pagar en el portal de VEZZA**: el sistema nunca cobra por sí mismo.
+
+### Acceso automático del sistema al portal
+
+El botón **Pagar en el portal** de un sistema puede dejar al cliente adentro del portal sin pedirle la contraseña: el servidor del sistema hace `POST https://vezzadev.com/api/sistema-acceso` con su token (`Authorization: Bearer`) y recibe un link de un solo uso, que vale **10 minutos**, para mandar el navegador (303). El link abre la sesión del portal del cliente dueño del sistema. Si el cliente todavía no activó su cuenta del portal, el sistema recibe el link común a `/clientes` y el cliente ve el login. Si el pedido falla, el sistema tiene que mandar igual a `{VEZZA_URL}/clientes`.
+
+1. Aplicá la migración `010_acceso_desde_sistema` desde `/admin/migraciones` **apenas hagas el push**: crear un sistema o **Generar token nuevo** usan la tabla nueva y dan error hasta que la apliques. No hay variables nuevas.
+2. Probalo con el token de un sistema (lo copiás al conectarlo o con **Generar token nuevo**):
+
+   ```bash
+   curl -s -X POST -H "Authorization: Bearer vz_..." https://vezzadev.com/api/sistema-acceso
+   ```
+
+   Devuelve `{"data":{"url":"https://vezzadev.com/clientes/entrar?t=..."}}`. Abrí esa url en el navegador: tiene que llevarte a `/clientes` ya adentro, sin pasar por el login (si caés en el login, la cookie `SameSite=Strict` no viajó: ver `clientes/entrar.php`). Una segunda vez muestra "Este acceso venció".
+3. **Generar token nuevo** en la ficha del cliente corta también los links que ese sistema ya pidió y no se usaron. Cada acceso queda en la tabla `accesos_sistema` (cuándo, de qué sistema y desde qué IP se usó) durante 30 días.
+4. Más de 10 pedidos por minuto de un mismo sistema dan 429.
+5. En cada sistema, el botón pasa a ser un formulario `POST` a una ruta propia que hace el pedido. Ejemplo y detalles: `docs/superpowers/specs/2026-12-03-acceso-desde-el-sistema-design.md` §5.

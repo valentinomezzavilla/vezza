@@ -66,17 +66,23 @@ function cliente_auth_attempt(string $email, string $clave, string $ip): string
     $claveOk = password_verify($clave, $puedeEntrar ? $u['password_hash'] : CLIENTE_HASH_FALSO);
     if ($puedeEntrar && $claveOk) {
         db()->prepare("DELETE FROM login_intentos WHERE ambito = 'cliente' AND clave = ?")->execute([$email]);
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            session_regenerate_id(true);
-        }
-        $_SESSION['cliente'] = ['usuario_id' => (int)$u['id'], 'huella' => cliente_huella($u['password_hash'])];
-        $_SESSION['last_activity'] = time();
-        unset($_SESSION['csrf']);
-        db()->prepare('UPDATE usuarios_cliente SET ultimo_login = NOW() WHERE id = ?')->execute([$u['id']]);
+        cliente_sesion_abrir($u);
         return 'ok';
     }
     db()->prepare("INSERT INTO login_intentos (ip, ambito, clave) VALUES (?, 'cliente', ?)")->execute([$ip, $email]);
     return 'invalido';
+}
+
+/** Abre la sesión del portal de $u (fila de usuarios_cliente con contraseña). La usan el login y el acceso desde un sistema. */
+function cliente_sesion_abrir(array $u): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_regenerate_id(true);
+    }
+    $_SESSION['cliente'] = ['usuario_id' => (int)$u['id'], 'huella' => cliente_huella($u['password_hash'])];
+    $_SESSION['last_activity'] = time();
+    unset($_SESSION['csrf']);
+    db()->prepare('UPDATE usuarios_cliente SET ultimo_login = NOW() WHERE id = ?')->execute([$u['id']]);
 }
 
 function cliente_logged(): bool

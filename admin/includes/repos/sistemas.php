@@ -80,6 +80,8 @@ function sistema_token_generar(int $id): array
     crud_find('sistemas', $id);
     $token = 'vz_' . bin2hex(random_bytes(24));
     crud_update('sistemas', $id, ['token_hash' => sistema_token_hash($token), 'token_generado_en' => date('Y-m-d H:i:s')]);
+    // Un token filtrado no puede seguir entrando al portal con los links que ya pidió.
+    db()->prepare('UPDATE accesos_sistema SET expira_en = NOW() WHERE sistema_id = ? AND usado_en IS NULL')->execute([$id]);
     return sistemas_get($id) + ['token' => $token];
 }
 
@@ -241,14 +243,15 @@ function sistema_comprobantes(array $sistema, string $desde): array
 }
 
 /**
- * El endpoint que consultan los sistemas: GET /api/sistema-cuenta con `Authorization: Bearer <token>`. No usa la sesión del admin
- * ni CSRF (lo llama el servidor del sistema, no un navegador). Un token que no existe da 401, sin decir por qué.
+ * El endpoint que consultan los sistemas: GET /api/sistema-cuenta con `Authorization: Bearer <token>` (y POST /api/sistema-acceso
+ * para pedir el link al portal). No usa la sesión del admin ni CSRF (lo llama el servidor del sistema, no un navegador). Un token
+ * que no existe da 401, sin decir por qué.
  */
 function sistema_api_run(string $que = 'cuenta'): void
 {
     send_panel_headers();
     try {
-        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== ($que === 'acceso' ? 'POST' : 'GET')) {
             throw new HttpError(405, 'Método no permitido');
         }
         $sistema = sistema_por_token(sistema_token_del_request());
@@ -257,7 +260,11 @@ function sistema_api_run(string $que = 'cuenta'): void
         }
         sistema_registrar_contacto((int)$sistema['id']);
         $desde = is_string($_GET['desde'] ?? null) ? $_GET['desde'] : '';
-        json_out(200, ['data' => $que === 'comprobantes' ? sistema_comprobantes($sistema, $desde) : sistema_cuenta($sistema)]);
+        json_out(200, ['data' => match ($que) {
+            'comprobantes' => sistema_comprobantes($sistema, $desde),
+            'acceso' => ['url' => acceso_sistema_pedir($sistema)],
+            default => sistema_cuenta($sistema),
+        }]);
     } catch (HttpError $e) {
         json_out($e->status, ['error' => $e->getMessage()]);
     } catch (Throwable $e) {
