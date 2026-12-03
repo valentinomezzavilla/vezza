@@ -24,7 +24,7 @@ Hoy el cliente tiene **dos credenciales**: su usuario del sistema (pesca, suelos
 1. El dueño toca **Pagar en el portal** en su sistema: un `POST` al propio sistema (con el CSRF del sistema, no un link: así nada ajeno puede disparar la creación del link).
 2. El servidor del sistema llama `POST {VEZZA_URL}/api/sistema-acceso` con `Authorization: Bearer {VEZZA_TOKEN}`.
 3. VEZZA responde `{"data": {"url": "https://vezzadev.com/clientes/entrar?t=<64 hex>"}}`.
-4. El sistema redirige el navegador a esa `url` (303).
+4. El sistema lleva el navegador a esa `url`. Con un 303 alcanza, salvo que el sistema mande `Content-Security-Policy: form-action 'self'` (es el valor por defecto de `helmet`, que usa pesca): Chrome no deja que un formulario termine en otro dominio por un redireccionamiento. En ese caso responde una página con `<meta http-equiv="refresh" content="0;url=…">`, como hace pesca.
 5. `GET /clientes/entrar?t=…` consume el token, abre la sesión del portal y manda a `/clientes`.
 
 Si el paso 2 falla (VEZZA no responde, 401, 429), el sistema redirige a `{VEZZA_URL}/clientes`: el cliente cae en el login, que es lo que pasa hoy. **Un fallo nunca deja al cliente sin poder pagar.**
@@ -49,7 +49,7 @@ El token queda en los logs de acceso del servidor, pero ahí ya está usado (el 
 
 ## 5. En cada sistema
 
-El módulo "Acceder a VEZZA" cambia el link **Pagar en el portal de VEZZA** por un formulario `POST` a una ruta propia. Ejemplo para un sistema Node/Express (adaptar al de cada cliente):
+El módulo "Acceder a VEZZA" cambia el link **Pagar en el portal de VEZZA** por un formulario `POST` a una ruta propia. Ejemplo para un sistema Node/Express (adaptar al de cada cliente; la versión real de pesca está en `server/src/modules/vezza/vezza.routes.js` y responde la página con `meta refresh` en vez del 303, por el `helmet`):
 
 ```js
 // Solo el dueño, con el CSRF del sistema. Cualquier fallo cae en el login del portal, que es lo que pasa hoy.

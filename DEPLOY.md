@@ -380,7 +380,7 @@ Si Mercado Pago está configurado, cada suscripción mensual en pesos sin débit
 
 ### Acceso automático del sistema al portal
 
-El botón **Pagar en el portal** de un sistema puede dejar al cliente adentro del portal sin pedirle la contraseña: el servidor del sistema hace `POST https://vezzadev.com/api/sistema-acceso` con su token (`Authorization: Bearer`) y recibe un link de un solo uso, que vale **10 minutos**, para mandar el navegador (303). El link abre la sesión del portal del cliente dueño del sistema. Si el cliente todavía no activó su cuenta del portal, el sistema recibe el link común a `/clientes` y el cliente ve el login. Si el pedido falla, el sistema tiene que mandar igual a `{VEZZA_URL}/clientes`.
+El botón **Pagar en el portal** de un sistema puede dejar al cliente adentro del portal sin pedirle la contraseña: el servidor del sistema hace `POST https://vezzadev.com/api/sistema-acceso` con su token (`Authorization: Bearer`) y recibe un link de un solo uso, que vale **10 minutos**, para mandar el navegador (con un 303, o con una página `meta refresh` si el sistema usa `helmet`, como pesca). El link abre la sesión del portal del cliente dueño del sistema. Si el cliente todavía no activó su cuenta del portal, el sistema recibe el link común a `/clientes` y el cliente ve el login. Si el pedido falla, el sistema tiene que mandar igual a `{VEZZA_URL}/clientes`.
 
 1. Aplicá la migración `010_acceso_desde_sistema` desde `/admin/migraciones` **apenas hagas el push**: crear un sistema o **Generar token nuevo** usan la tabla nueva y dan error hasta que la apliques. No hay variables nuevas.
 2. Probalo con el token de un sistema (lo copiás al conectarlo o con **Generar token nuevo**):
