@@ -4,8 +4,8 @@ declare(strict_types=1);
 require __DIR__ . '/../admin/includes/bootstrap.php';
 
 // Destino del link que VEZZA le da al sistema de un cliente (POST /api/sistema-acceso): abre la sesión del portal y sigue a /clientes.
-// Sigue con `Refresh` y no con un 303: la cookie del portal es SameSite=Strict y un redireccionamiento que empezó en el sistema
-// puede considerarse ajeno y no llevarla. Con `Refresh`, el pedido a /clientes nace en esta misma página.
+// Sigue con `Refresh` y no con un 303: un redireccionamiento que empezó en el sistema del cliente puede considerarse ajeno y no
+// llevar la cookie. Con `Refresh`, el pedido a /clientes nace en esta misma página.
 session_boot_cliente();
 $token = is_string($_GET['t'] ?? null) ? $_GET['t'] : '';
 $acceso = acceso_sistema_consumir($token, client_ip());

@@ -23,8 +23,10 @@ function session_boot(): void
 /**
  * Arranca la sesión de un ámbito (admin o cliente). Cada ámbito tiene su cookie y su flag de sesión,
  * y cada punto de entrada arranca uno solo: así una sesión de un ámbito nunca sirve en el otro.
+ * `$samesite`: Strict para el admin. El portal usa Lax para no perder la sesión cuando Mercado Pago devuelve al cliente (llega
+ * de otro sitio con un GET); Lax no manda la cookie en un POST ajeno, y todo lo que escribe en el portal es POST con CSRF.
  */
-function session_boot_ambito(string $cookie, string $flag): void
+function session_boot_ambito(string $cookie, string $flag, string $samesite = 'Strict'): void
 {
     if (PHP_SAPI === 'cli') {
         $_SESSION ??= [];
@@ -47,7 +49,7 @@ function session_boot_ambito(string $cookie, string $flag): void
         'path' => '/',
         'secure' => env('APP_ENV') === 'production',
         'httponly' => true,
-        'samesite' => 'Strict',
+        'samesite' => $samesite,
     ];
     session_set_cookie_params($params);
     session_start();
@@ -62,7 +64,7 @@ function session_boot_ambito(string $cookie, string $flag): void
             'path' => '/',
             'secure' => $params['secure'],
             'httponly' => true,
-            'samesite' => 'Strict',
+            'samesite' => $samesite,
         ]);
     }
 }
@@ -116,7 +118,7 @@ function auth_logout(): void
             'path' => $p['path'],
             'secure' => $p['secure'],
             'httponly' => true,
-            'samesite' => 'Strict',
+            'samesite' => $p['samesite'] ?: 'Strict',
         ]);
         session_destroy();
     }

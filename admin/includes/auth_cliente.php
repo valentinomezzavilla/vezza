@@ -12,7 +12,7 @@ const RECUPERAR_MAX_POR_IP = 5; // pedidos de recuperación por IP, dentro de LO
 
 function session_boot_cliente(): void
 {
-    session_boot_ambito('vezza_cliente', 'cliente');
+    session_boot_ambito('vezza_cliente', 'cliente', 'Lax');
 }
 
 function cliente_email_normalizar(string $email): string
