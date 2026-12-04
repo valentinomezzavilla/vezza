@@ -47,6 +47,7 @@ final class PagosMpTest extends DbTestCase
         env_set('MP_WEBHOOK_SECRET', null);
         env_set('MAIL_WEBHOOK_URL', null);
         env_set('PORTAL_URL', null);
+        env_set('PAGOS_ALERTA_EMAIL', null);
         parent::tearDown();
     }
 
@@ -234,6 +235,29 @@ final class PagosMpTest extends DbTestCase
 
         $this->assertCount(1, $this->cobrosDe($s));
         $this->assertSame('2026-05-01', $this->fila($s)['fecha_proximo_cobro']);
+    }
+
+    public function test_un_pago_de_mp_le_avisa_a_vezza_una_sola_vez(): void
+    {
+        env_set('PAGOS_ALERTA_EMAIL', 'info@vezzadev.com');
+        $s = $this->debito();
+        $pago = mp_pago_normalizar($this->pagoMp(9001, $s));
+
+        mp_pago_registrar($pago);
+        mp_pago_registrar($pago);
+
+        $avisos = array_values(array_filter($this->mails, fn(array $m) => $m[0] === 'pago_recibido'));
+        $this->assertCount(1, $avisos, 'El pago repetido no vuelve a avisar');
+        $this->assertSame('info@vezzadev.com', $avisos[0][1]);
+        $this->assertSame('[PAGO] Acme · $25.000', $avisos[0][2]['asunto']);
+        $this->assertSame('https://demo.test/admin/cobros', $avisos[0][2]['panel']);
+    }
+
+    public function test_sin_pagos_alerta_email_no_se_avisa_a_vezza(): void
+    {
+        $s = $this->debito();
+        mp_pago_registrar(mp_pago_normalizar($this->pagoMp(9001, $s)));
+        $this->assertSame([], array_filter($this->mails, fn(array $m) => $m[0] === 'pago_recibido'));
     }
 
     public function test_el_pago_se_asigna_por_la_referencia_si_el_preapproval_no_coincide(): void

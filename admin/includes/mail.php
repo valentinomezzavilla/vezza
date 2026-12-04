@@ -36,6 +36,16 @@ function mail_enviar(string $plantilla, string $destino, array $datos): bool
     }
 }
 
+/**
+ * Avisa a VEZZA (PAGOS_ALERTA_EMAIL) que un cliente pagó o informó una transferencia. Nunca lanza ni frena el pago: sin la
+ * variable no manda nada. $datos: asunto, nombre, monto, medio, detalle, panel.
+ */
+function pago_alertar(array $datos): bool
+{
+    $destino = env('PAGOS_ALERTA_EMAIL');
+    return $destino !== null && mail_enviar('pago_recibido', $destino, $datos);
+}
+
 function mail_post(string $url, string $secreto, array $payload): bool
 {
     $contexto = stream_context_create(['http' => [

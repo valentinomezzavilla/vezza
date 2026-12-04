@@ -203,7 +203,7 @@ Vive en el mismo repo y el mismo `public_html`. Es PHP plano más la misma base 
    MAIL_WEBHOOK_SECRET=un-secreto-largo-y-aleatorio
    ```
 
-   El secreto tiene que ser el mismo que usa el workflow de n8n "VEZZA · Mails del portal" (credencial *Portal VEZZA · Secreto del webhook de mails*, header `X-Webhook-Secret`). Ese workflow cubre las plantillas `invitacion`, `recuperacion`, `pago_confirmado`, `debito_rechazado`, `precio_cambiado`, `suscripcion_cancelada` y `monitor_alerta`; si el portal empieza a mandar otra, hay que agregarla en el nodo *Validar y armar mail* (rechaza con 400 las que no conoce). Sin `MAIL_WEBHOOK_URL` el portal funciona igual, pero los mails no salen: desde la ficha del cliente copiás el link de invitación y lo mandás por WhatsApp o Instagram.
+   El secreto tiene que ser el mismo que usa el workflow de n8n "VEZZA · Mails del portal" (credencial *Portal VEZZA · Secreto del webhook de mails*, header `X-Webhook-Secret`). Ese workflow cubre las plantillas `invitacion`, `recuperacion`, `pago_confirmado`, `debito_rechazado`, `precio_cambiado`, `suscripcion_cancelada`, `monitor_alerta` y `pago_recibido` (el aviso a vos cuando un cliente paga por Mercado Pago o informa una transferencia: se activa con `PAGOS_ALERTA_EMAIL=info@vezzadev.com` en el `.env`); si el portal empieza a mandar otra, hay que agregarla en el nodo *Validar y armar mail* (rechaza con 400 las que no conoce). Sin `MAIL_WEBHOOK_URL` el portal funciona igual, pero los mails no salen: desde la ficha del cliente copiás el link de invitación y lo mandás por WhatsApp o Instagram.
 3. Corré `scripts/verificar-portal.sh https://vezzadev.com` y confirmá `Todo OK`.
 
 ### Cómo dar acceso a un cliente

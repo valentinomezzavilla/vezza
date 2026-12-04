@@ -37,7 +37,7 @@ final class PagosInformadosTest extends DbTestCase
             rmdir($this->dir);
         }
         Mail::$transporte = null;
-        foreach (['UPLOADS_DIR', 'TRANSFERENCIA_ALIAS', 'TRANSFERENCIA_TITULAR', 'MAIL_WEBHOOK_URL'] as $k) {
+        foreach (['UPLOADS_DIR', 'TRANSFERENCIA_ALIAS', 'TRANSFERENCIA_TITULAR', 'MAIL_WEBHOOK_URL', 'PAGOS_ALERTA_EMAIL'] as $k) {
             env_set($k, null);
         }
         parent::tearDown();
@@ -73,6 +73,23 @@ final class PagosInformadosTest extends DbTestCase
         $this->assertSame([], q_all('SELECT id FROM cobros WHERE suscripcion_cliente_id = ?', [$s['id']]));
         $this->assertSame('2026-12-05', suscripciones_cliente_get($s['id'])['fecha_proximo_cobro']);
         $this->assertSame('2026-12-02', portal_suscripcion($this->cliente, $s['id'])['transferencia_pendiente']);
+    }
+
+    public function test_informar_una_transferencia_le_avisa_a_vezza(): void
+    {
+        env_set('PAGOS_ALERTA_EMAIL', 'info@vezzadev.com');
+        $this->informar($this->susc()['id']);
+
+        $avisos = array_values(array_filter($this->mails, fn(array $m) => $m['plantilla'] === 'pago_recibido'));
+        $this->assertCount(1, $avisos);
+        $this->assertSame('info@vezzadev.com', $avisos[0]['destino']);
+        $this->assertSame('[TRANSFERENCIA] Pescadería Valle Viejo · $45.000', $avisos[0]['datos']['asunto']);
+    }
+
+    public function test_sin_pagos_alerta_email_informar_no_manda_mails(): void
+    {
+        $this->informar($this->susc()['id']);
+        $this->assertSame([], $this->mails);
     }
 
     public function test_valida_fecha_archivo_y_monto(): void

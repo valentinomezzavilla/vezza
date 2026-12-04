@@ -54,6 +54,18 @@ function suscripcion_registrar_pago(int $suscripcionId, array $pago): array
 {
     $r = suscripcion_registrar_pago_tx($suscripcionId, $pago);
     $r['comprobante_aviso'] = $r['comprobante_id'] !== null ? comprobante_pago_enviar($r['comprobante_id']) : null;
+    // Solo los pagos de Mercado Pago (débito o checkout del portal): los manuales los carga el propio admin.
+    if ($r['comprobante_id'] !== null && ($pago['mp_payment_id'] ?? null) !== null) {
+        $m = comprobante_pago_mail_datos(comprobante_pago_get($r['comprobante_id']));
+        pago_alertar([
+            'asunto' => "[PAGO] {$m['nombre']} · {$m['monto']}",
+            'nombre' => $m['nombre'],
+            'monto' => $m['monto'],
+            'medio' => $m['medio'],
+            'detalle' => $m['concepto'],
+            'panel' => portal_url('/admin/cobros'),
+        ]);
+    }
     return $r;
 }
 

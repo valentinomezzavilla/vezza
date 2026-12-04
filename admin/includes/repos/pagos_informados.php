@@ -71,7 +71,7 @@ function portal_informar_transferencia(int $clienteId, int $suscripcionId, array
         throw new HttpError(429, 'Ya informaste varias transferencias hoy. Si hace falta, escribinos.');
     }
     $nombre = archivo_comprobante_guardar($archivo['tmp'], (int)$archivo['bytes']);
-    return crud_insert('pagos_informados', [
+    $id = crud_insert('pagos_informados', [
         'suscripcion_cliente_id' => $suscripcionId,
         'cliente_id' => $clienteId,
         'fecha' => $datos['fecha'],
@@ -80,6 +80,17 @@ function portal_informar_transferencia(int $clienteId, int $suscripcionId, array
         'archivo' => $nombre,
         'nota' => $datos['nota'] ?? null,
     ]);
+    $cliente = (string)q_val('SELECT nombre FROM clientes WHERE id = ?', [$clienteId]);
+    $monto = comprobante_monto_texto((string)$monto, (string)$s['moneda']);
+    pago_alertar([
+        'asunto' => "[TRANSFERENCIA] $cliente · $monto",
+        'nombre' => $cliente,
+        'monto' => $monto,
+        'medio' => 'Transferencia (falta confirmarla)',
+        'detalle' => 'Informó una transferencia del ' . fecha_corta_ar($datos['fecha']) . '. Revisá el comprobante y confirmala o rechazala.',
+        'panel' => portal_url('/admin/cobros'),
+    ]);
+    return $id;
 }
 
 /** Los avisos para el admin (por defecto, los pendientes), con el cliente y el plan. */
