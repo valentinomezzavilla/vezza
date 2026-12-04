@@ -21,9 +21,11 @@ portal_inicio($acceso !== null ? 'Ingresando' : 'Acceso vencido', 'portal-auth')
 ?>
 <main id="main" class="portal-auth-card card" tabindex="-1">
   <?php if ($acceso !== null): ?>
+    <div class="auth-icono"><?= portal_icono('escudo', 26) ?></div>
     <h1>Entrando a tu portal…</h1>
     <p>Si no pasa nada, <a href="/clientes">continuá acá</a>.</p>
   <?php else: ?>
+    <div class="auth-icono auth-icono-alerta"><?= portal_icono('alerta', 26) ?></div>
     <h1>Este acceso venció</h1>
     <p>El link ya se usó o pasaron más de <?= ACCESO_SISTEMA_MINUTOS ?> minutos. Volvé a tu sistema y tocá <strong>Pagar en el portal de VEZZA</strong> otra vez.</p>
     <a class="btn" href="/clientes/login">Tengo una cuenta del portal</a>

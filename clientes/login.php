@@ -40,7 +40,7 @@ portal_inicio('Ingresar', 'portal-auth');
 ?>
 <main id="main" class="portal-auth-card card" tabindex="-1">
   <h1>Tu portal de VEZZA</h1>
-  <p>Ingresá para ver tus servicios y tus tickets.</p>
+  <p>Ingresá para ver tu suscripción, pagar y descargar tus comprobantes.</p>
   <?php if ($aviso !== null): ?>
     <div class="aviso" role="status"><?= e($aviso) ?></div>
   <?php endif; ?>

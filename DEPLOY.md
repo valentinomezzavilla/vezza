@@ -345,6 +345,12 @@ Cada pago registrado de una suscripción (a mano, por débito o, más adelante, 
 3. El mail sale por el workflow "VEZZA · Mails del portal", que ya tiene la plantilla `comprobante_pago`. No hay que importar nada.
 4. En la ficha del cliente: cada cobro pagado muestra su comprobante con **Ver comprobante** y **Reenviar comprobante**; los cobros pagados sin comprobante (sueltos o anteriores) tienen **Emitir comprobante**. La pestaña **Comprobantes** lista todos, también los anulados.
 
+### El comprobante en PDF y la pestaña del portal
+
+El cliente ve sus comprobantes en el portal, pestaña **Comprobantes** (`/clientes/comprobantes`), agrupados por año, con **Descargar PDF** y **Ver** en cada uno; los anulados no se muestran. Los últimos tres pagos también aparecen en **Mi cuenta**. El mismo PDF se baja desde el admin con **Descargar PDF** en la vista del comprobante.
+
+El PDF es de una página A4 y se arma al pedirlo a partir de lo que quedó fijo al emitir el comprobante: no se guarda ningún archivo en el servidor, no hay nada que migrar ni configurar, y el mismo comprobante da siempre el mismo archivo. Un comprobante anulado sale con la marca **ANULADO**. El portal solo entrega los comprobantes del cliente que inició sesión.
+
 ### Copia de los comprobantes en los sistemas
 
 Cada sistema conectado guarda una copia de los comprobantes de su cliente en su propia base: los pide a `/api/sistema-comprobantes` al arrancar, cada 6 horas y cada vez que alguien abre **Acceder a VEZZA**, y ahí aparecen en **Comprobantes de pago** (se imprimen o se guardan como PDF). Aplicá la migración `007_sistemas_comprobantes`. En la ficha del cliente, cada sistema muestra **Comprobantes al día** o cuántos le faltan copiar.

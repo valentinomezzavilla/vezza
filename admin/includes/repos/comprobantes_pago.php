@@ -256,8 +256,8 @@ function comprobante_pago_html(array $c): string
     return $html;
 }
 
-/** La página entera del comprobante: solo el comprobante, un botón Imprimir y un link para volver (que no se imprimen). */
-function comprobante_pago_pagina(array $c, string $volverHref, string $volverTexto): void
+/** La página entera del comprobante: solo el comprobante, los botones Imprimir y Descargar PDF y un link para volver (que no se imprimen). */
+function comprobante_pago_pagina(array $c, string $volverHref, string $volverTexto, string $pdfHref): void
 {
     send_panel_headers();
     header('Content-Type: text/html; charset=utf-8');
@@ -269,6 +269,7 @@ function comprobante_pago_pagina(array $c, string $volverHref, string $volverTex
         . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">'
         . '<link rel="stylesheet" href="/admin/assets/admin.css?v=' . $v . '"></head><body class="cp-pagina">'
         . '<nav class="cp-acciones"><a class="btn" href="' . e($volverHref) . '">' . e($volverTexto) . '</a>'
-        . '<button class="btn btn-primario" type="button" onclick="window.print()">Imprimir o guardar PDF</button></nav>'
+        . '<span class="cp-acciones-der"><button class="btn" type="button" onclick="window.print()">Imprimir</button>'
+        . '<a class="btn btn-primario" href="' . e($pdfHref) . '" download>Descargar PDF</a></span></nav>'
         . '<main>' . comprobante_pago_html($c) . '</main></body></html>';
 }

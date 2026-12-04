@@ -19,33 +19,29 @@ $avisos = [
     'sin_mail_debito' => ['warn', 'Para activar el débito automático necesito un mail tuyo cargado. Escribime y lo cargo.'],
 ];
 $aviso = $avisos[is_string($_GET['aviso'] ?? null) ? $_GET['aviso'] : ''] ?? null;
+$iconoAviso = ['ok' => 'ok', 'warn' => 'reloj', 'danger' => 'alerta'];
 
 portal_inicio('Mi cuenta');
+portal_cabecera($cuenta['nombre'], 'cuenta', count(portal_comprobantes($clienteId)));
 ?>
-<main id="main" class="portal-main" tabindex="-1">
-  <header class="page-head">
+<main id="main" class="p-main" tabindex="-1">
+  <div class="p-intro">
+    <p class="eyebrow">Mi cuenta</p>
     <h1>Hola, <?= e($cuenta['nombre']) ?></h1>
-    <form method="post" action="/clientes/logout">
-      <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-      <button class="btn btn-chico" type="submit">Salir</button>
-    </form>
-  </header>
+    <p>Acá ves tu suscripción, pagás y descargás tus comprobantes.</p>
+  </div>
   <?php if ($aviso !== null): ?>
-    <div class="aviso aviso-<?= e($aviso[0]) ?>" role="status"><?= e($aviso[1]) ?></div>
+    <div class="aviso aviso-<?= e($aviso[0]) ?>" role="status"><?= portal_icono($iconoAviso[$aviso[0]] ?? 'ok', 20) ?><span><?= e($aviso[1]) ?></span></div>
   <?php endif; ?>
-  <section class="card">
-    <h2>Mi suscripción</h2>
-    <?php if ($cuenta['suscripciones']): ?>
-      <div class="lista seccion">
-        <?php foreach ($cuenta['suscripciones'] as $s): ?>
-          <?= portal_suscripcion_html($s, portal_acciones_pago($s)) ?>
-        <?php endforeach; ?>
-      </div>
-    <?php else: ?>
-      <p class="item-sub seccion">Todavía no tenés un plan contratado.</p>
-    <?php endif; ?>
-  </section>
+  <?php if ($cuenta['suscripciones']): ?>
+    <?php foreach ($cuenta['suscripciones'] as $s): ?>
+      <?= portal_suscripcion_html($s, portal_acciones_pago($s)) ?>
+    <?php endforeach; ?>
+  <?php else: ?>
+    <section class="vacio"><?= portal_icono('calendario', 34) ?><h2>Todavía no tenés un plan contratado</h2><p>Cuando contrates uno, lo vas a ver acá y vas a poder pagarlo desde este portal.</p></section>
+  <?php endif; ?>
   <?= portal_pagos_html($cuenta) ?>
 </main>
 <?php
+portal_pie();
 portal_fin();

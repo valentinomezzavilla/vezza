@@ -319,6 +319,8 @@ dialog.modal form { display: flex; flex-direction: column; max-height: inherit; 
 /* ---- Comprobante de pago (pantalla e impresión) ---- */
 .cp-pagina { background: var(--bg); padding: 16px; }
 .cp-acciones { max-width: 720px; margin: 0 auto 16px; display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+.cp-acciones-der { display: flex; gap: 8px; flex-wrap: wrap; }
+.cp-acciones .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .cp { max-width: 720px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
 .cp-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
 .cp-emisor { font-family: Sora, sans-serif; font-size: 1.5rem; font-weight: 700; }
