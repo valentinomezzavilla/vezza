@@ -6,7 +6,7 @@ Sitio oficial: https://vezzadev.com/
 
 ## Servicios
 
-- [E-commerce y VEZZA Shop](https://tiendas.vezzadev.com): tienda online propia, sin depender de un marketplace, con catálogo, carrito, checkout y un panel para manejar pedidos y productos. Prueba gratis de 7 días.
+- [E-commerce y VEZZA Shop](https://vezza.shop): tienda online propia, sin depender de un marketplace, con catálogo, carrito, checkout y un panel para manejar pedidos y productos. Prueba gratis de 7 días.
 - [Landing pages](https://vezzadev.com/#servicios): una página pensada para que quien entre escriba, compre o se anote.
 - [Sitios web completos](https://vezzadev.com/#servicios): el negocio explicado en varias páginas, fácil de encontrar en Google y de actualizar.
 - [Apps web y móviles](https://vezzadev.com/#servicios): una app para que clientes o equipos resuelvan todo desde el celular o la compu.
